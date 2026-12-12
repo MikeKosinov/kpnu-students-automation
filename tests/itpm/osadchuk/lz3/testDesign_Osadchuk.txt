@@ -1,0 +1,28 @@
+Feature: Authentication negative validation and catalog browsing (BDD)
+Test file: loginNegativeAndCatalogBdd.spec.ts
+
+Scenario 1: Negative login with invalid credentials and login form UI verification
+  Given the user opens the Home page ("/")
+  And the "Signup / Login" navigation link in header is visible and enabled
+  When the user clicks the "Signup / Login" menu item via homePage.clickOnMenuItem
+  Then the browser navigates to "/login" (loginPage.verifyPageURL)
+  And the "Login to your account" heading is visible
+  And the login email, password fields and "Login" button are visible and enabled
+  When the user submits invalid user credentials generated via fakerDataGenerator via loginPage.fillAndSubmitLoginForm
+  Then the error message "Your email or password is incorrect!" is displayed (loginPage.verifyInvalidCredentialsMessage)
+  And the error message text has red color styling
+  And the user remains on "/login" and is not authenticated ("Signup / Login" remains visible, "Logout" is hidden)
+
+Scenario 2: Catalog category filtering and adding a product to cart with modal confirmation
+  Given the user is on the Home page ("/")
+  And featured items and recommended items sections are displayed (homePage.verifyFeaturedItemsDisplayed, homePage.verifyRecommendedItemsDisplayed)
+  When the user selects category "Men" -> "Tshirts" via homePage.selectCategory
+  Then the category page URL contains "/category_products/3"
+  And the category title displays "Men - Tshirts Products" (caterogyProductsPage.verifyCategoryTitle)
+  And 6 products are displayed with "Rs. 400" / "Men Tshirt" (caterogyProductsPage.verifyNumberOfProductsDisplayed, verifyProductNameAndDespription)
+  When the user navigates to the Products page via navigarationComponent.clickOnMenuItem
+  Then the "All Products" title and products list are displayed (productPage.verifyProductPageTitle, verifyPorductsListIsDisplayed)
+  When the user clicks "Add to cart" on a product via productPage.clickOnAddToCartButtonByIndex
+  Then the "Added!" modal is visible with message "Your product has been added to cart." (addedToCardModal.veridyModalIsVisible, verifyAddedToCartMessage)
+  When the user clicks "Continue Shopping" via addedToCardModal.clickOnContinueShoppingButton
+  Then the added-to-cart modal is closed and the user stays on "/products"
