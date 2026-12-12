@@ -9,22 +9,20 @@ on:
 jobs:
   desktop-tests:
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
     env:
+      HOME: /root
       BASE_URL: ${{ secrets.BASE_URL }}
       ADMIN_ACCESS_TOKEN: ${{ secrets.ADMIN_ACCESS_TOKEN }}
     steps:
       - run: echo "The job was automatically trigerred by a ${{ github.event_name}} event."
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
       - name: Install dependencies
         run: npm ci
-      - name: Install Playwright Browsers
-        run: npx playwright install --with-deps
       - name: Run Playwright tests on desktop viewport
-        run: npm run "test desktop"
+        run: npx playwright test tests/itpm/osadchuk --project=Chrome --project=Firefox --project=Safari
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
